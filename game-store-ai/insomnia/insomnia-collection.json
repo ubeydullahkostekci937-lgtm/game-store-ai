@@ -1,0 +1,61 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "gamestore.ai.lecture",
+  "resources": [
+    {
+      "_id": "req_catalog",
+      "_type": "request",
+      "name": "1. Mağaza Oyun Kataloğunu Listele",
+      "method": "GET",
+      "url": "http://localhost:5000/api/games"
+    },
+    {
+      "_id": "req_library_get",
+      "_type": "request",
+      "name": "2. Kullanıcı Kütüphanesini Getir",
+      "method": "GET",
+      "url": "http://localhost:5000/api/library/default-user"
+    },
+    {
+      "_id": "req_library_add",
+      "_type": "request",
+      "name": "3. Kütüphaneye Oyun Ekle",
+      "method": "POST",
+      "url": "http://localhost:5000/api/library",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"userId\": \"default-user\", \"gameId\": \"snake\"}"
+      }
+    },
+    {
+      "_id": "req_score_post",
+      "_type": "request",
+      "name": "4. Oyun Sonu Skor Gönder (Yılan / 2048)",
+      "method": "POST",
+      "url": "http://localhost:5000/api/scores",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"gameId\": \"snake\", \"score\": 240, \"userId\": \"ubeydullah\"}"
+      }
+    },
+    {
+      "_id": "req_leaderboard",
+      "_type": "request",
+      "name": "5. Liderlik Tablosunu Getir",
+      "method": "GET",
+      "url": "http://localhost:5000/api/scores/leaderboard/snake"
+    },
+    {
+      "_id": "req_ai_recommend",
+      "_type": "request",
+      "name": "6. LM Studio AI Oyun Önerisi Al",
+      "method": "POST",
+      "url": "http://localhost:5000/api/ai/recommend",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"userId\": \"ubeydullah\", \"favoriteGenres\": [\"Bulmaca\", \"Strateji\"], \"recentSnakeScore\": 180, \"recent2048Score\": 2048}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+CREATE DATABASE sonardb;
+GRANT ALL PRIVILEGES ON DATABASE gamestoredb TO postgres;
+GRANT ALL PRIVILEGES ON DATABASE sonardb TO postgres;
