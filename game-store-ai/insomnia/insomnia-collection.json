@@ -4,34 +4,88 @@
   "__export_source": "gamestore.ai.lecture",
   "resources": [
     {
+      "_id": "req_health",
+      "_type": "request",
+      "name": "01. Sistem Sağlık Kontrolü (Health)",
+      "method": "GET",
+      "url": "http://localhost:5000/health"
+    },
+    {
+      "_id": "req_register",
+      "_type": "request",
+      "name": "02. Yeni Kullanıcı Kaydı (Register)",
+      "method": "POST",
+      "url": "http://localhost:5000/api/auth/register",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"username\": \"oyuncu1\", \"email\": \"oyuncu1@example.com\", \"password\": \"<TEST_PASSWORD>\"}"
+      }
+    },
+    {
+      "_id": "req_login",
+      "_type": "request",
+      "name": "03. Kullanıcı Girişi (JWT Login)",
+      "method": "POST",
+      "url": "http://localhost:5000/api/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"emailOrUsername\": \"oyuncu1\", \"password\": \"<TEST_PASSWORD>\"}"
+      }
+    },
+    {
       "_id": "req_catalog",
       "_type": "request",
-      "name": "1. Mağaza Oyun Kataloğunu Listele",
+      "name": "04. Mağaza Kataloğu (Sayfalı + Kampanyalı)",
       "method": "GET",
-      "url": "http://localhost:5000/api/games"
+      "url": "http://localhost:5000/api/games?page=1&pageSize=10"
+    },
+    {
+      "_id": "req_campaigns",
+      "_type": "request",
+      "name": "05. Aktif Kampanyaları Listele",
+      "method": "GET",
+      "url": "http://localhost:5000/api/campaigns"
+    },
+    {
+      "_id": "req_review_post",
+      "_type": "request",
+      "name": "06. Oyuna Yorum ve Puan Ekle",
+      "method": "POST",
+      "url": "http://localhost:5000/api/games/snake/reviews",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"userName\": \"oyuncu1\", \"rating\": 5, \"comment\": \"Refleks geli\\u015ftirmek i\\u00e7in harika bir arcade oyun!\"}"
+      }
+    },
+    {
+      "_id": "req_review_get",
+      "_type": "request",
+      "name": "07. Oyun Yorumlarını Getir",
+      "method": "GET",
+      "url": "http://localhost:5000/api/games/snake/reviews"
     },
     {
       "_id": "req_library_get",
       "_type": "request",
-      "name": "2. Kullanıcı Kütüphanesini Getir",
+      "name": "08. Kullanıcı Kütüphanesini Getir",
       "method": "GET",
       "url": "http://localhost:5000/api/library/default-user"
     },
     {
       "_id": "req_library_add",
       "_type": "request",
-      "name": "3. Kütüphaneye Oyun Ekle",
+      "name": "09. Kütüphaneye Oyun Ekle",
       "method": "POST",
       "url": "http://localhost:5000/api/library",
       "body": {
         "mimeType": "application/json",
-        "text": "{\"userId\": \"default-user\", \"gameId\": \"snake\"}"
+        "text": "{\"userId\": \"default-user\", \"gameId\": \"tetris\"}"
       }
     },
     {
       "_id": "req_score_post",
       "_type": "request",
-      "name": "4. Oyun Sonu Skor Gönder (Yılan / 2048)",
+      "name": "10. Oyun Sonu Skor Gönder",
       "method": "POST",
       "url": "http://localhost:5000/api/scores",
       "body": {
@@ -42,14 +96,14 @@
     {
       "_id": "req_leaderboard",
       "_type": "request",
-      "name": "5. Liderlik Tablosunu Getir",
+      "name": "11. Liderlik Tablosunu Getir",
       "method": "GET",
-      "url": "http://localhost:5000/api/scores/leaderboard/snake"
+      "url": "http://localhost:5000/api/scores/leaderboard/snake?top=10"
     },
     {
       "_id": "req_ai_recommend",
       "_type": "request",
-      "name": "6. LM Studio AI Oyun Önerisi Al",
+      "name": "12. LM Studio AI Oyun Önerisi Al",
       "method": "POST",
       "url": "http://localhost:5000/api/ai/recommend",
       "body": {

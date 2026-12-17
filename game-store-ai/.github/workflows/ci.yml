@@ -1,0 +1,45 @@
+name: GameStore AI CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: .NET 9 SDK kur
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Bağımlılıkları yükle
+        run: dotnet restore backend/GameStore.sln
+
+      - name: Derle
+        run: dotnet build backend/GameStore.sln --no-restore --configuration Release
+
+      - name: xUnit testleri ve kod kapsama çalıştır
+        run: dotnet test backend/GameStore.sln --no-build --configuration Release --collect:"XPlat Code Coverage"
+
+  frontend-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Frontend bağımlılıklarını yükle ve tip kontrolü yap
+        working-directory: frontend
+        run: |
+          npm install
+          npm run typecheck

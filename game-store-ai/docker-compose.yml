@@ -1,21 +1,21 @@
-version: '3.9'
-
 services:
   postgres:
     image: postgres:16-alpine
     container_name: gamestore-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: Password123!
-      POSTGRES_DB: gamestoredb
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLocally123!}
+      POSTGRES_DB: ${POSTGRES_DB:-gamestoredb}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    networks:
+      - gamestore-net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d gamestoredb"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-gamestoredb}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -29,14 +29,33 @@ services:
         condition: service_healthy
     environment:
       SONAR_JDBC_URL: jdbc:postgresql://postgres:5432/sonardb
-      SONAR_JDBC_USERNAME: postgres
-      SONAR_JDBC_PASSWORD: Password123!
+      SONAR_JDBC_USERNAME: ${POSTGRES_USER:-postgres}
+      SONAR_JDBC_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLocally123!}
     ports:
       - "9000:9000"
     volumes:
       - sonarqube_data:/opt/sonarqube/data
       - sonarqube_extensions:/opt/sonarqube/extensions
       - sonarqube_logs:/opt/sonarqube/logs
+    networks:
+      - gamestore-net
+
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    container_name: gamestore-aspire-dashboard
+    restart: unless-stopped
+    ports:
+      - "18888:18888" # Dashboard UI (http://localhost:18888)
+      - "4317:18889"  # OTLP gRPC (Backend & VS Code Copilot OTel)
+      - "4318:18890"  # OTLP HTTP (Copilot CLI OTel)
+    environment:
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    networks:
+      - gamestore-net
+
+networks:
+  gamestore-net:
+    driver: bridge
 
 volumes:
   postgres_data:

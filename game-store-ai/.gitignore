@@ -11,3 +11,5 @@ out/
 .env.local
 .sonarqube/
 TestResults/
+coverage.xml
+coverage.cobertura.xml

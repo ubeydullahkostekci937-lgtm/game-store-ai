@@ -707,7 +707,7 @@
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {}
+      } catch (e) { console.warn('[Audio] WebAudio oynatılamadı:', e); }
     }
 
     function showToast(msg) {
@@ -1049,7 +1049,7 @@
       currentContextHandler = null;
       currentMoveHandler = null;
       if (threeRenderer) {
-        try { threeRenderer.dispose(); } catch (e) {}
+        try { threeRenderer.dispose(); } catch (e) { console.warn('[3D] Renderer temizlenirken uyarı:', e); }
         threeRenderer = null;
       }
       const wrap3d = document.getElementById('arcade-3d-wrap');
@@ -4397,17 +4397,17 @@
 
     // --- SQL USERS TABLE & AUTH STATE ---
     const sqlUsers = [
-      { id: 1, username: 'admin', email: 'admin@gamestore.local', password: 'Admin123!', role: 'ADMIN', createdAt: '2026-11-17' },
-      { id: 2, username: 'ubeydullah', email: 'ubeydullah@gamestore.local', password: 'User123!', role: 'USER', createdAt: '2026-11-17' },
-      { id: 3, username: 'muratilhan', email: 'murat.ilhan777@gmail.com', password: 'User123!', role: 'USER', createdAt: '2026-11-17' },
-      { id: 4, username: 'furkanosman', email: 'doganosmanfurkan@gmail.com', password: 'User123!', role: 'USER', createdAt: '2026-11-17' }
+      { id: 1, username: 'admin', email: 'admin@gamestore.local', role: 'ADMIN', createdAt: '2026-11-17' },
+      { id: 2, username: 'ubeydullah', email: 'ubeydullah@gamestore.local', role: 'USER', createdAt: '2026-11-17' },
+      { id: 3, username: 'muratilhan', email: 'muratilhan@gamestore.local', role: 'USER', createdAt: '2026-11-17' },
+      { id: 4, username: 'furkanosman', email: 'furkanosman@gamestore.local', role: 'USER', createdAt: '2026-11-17' }
     ];
 
     let currentUser = null;
     try {
       const savedSession = localStorage.getItem('gamestore_session');
       if (savedSession) currentUser = JSON.parse(savedSession);
-    } catch (e) {}
+    } catch (e) { console.warn('[Auth] Kayıtlı oturum okunamadı:', e); }
 
     const sqlSchemaDDL = `-- PostgreSQL 16 İlişkisel Şema (scripts/init-db.sql)
 CREATE TABLE users (
@@ -4451,7 +4451,7 @@ CREATE TABLE game_scores (
       try {
         if (userObj) localStorage.setItem('gamestore_session', JSON.stringify(userObj));
         else localStorage.removeItem('gamestore_session');
-      } catch (e) {}
+      } catch (e) { console.warn('[Auth] Oturum depolama erişimi kısıtlı:', e); }
       updateAuthUI();
       renderAdminPanel();
     }
@@ -4513,20 +4513,29 @@ CREATE TABLE game_scores (
     document.querySelectorAll('.auth-mode-btn').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.authMode)));
 
     document.getElementById('btn-fill-demo-user').addEventListener('click', () => {
-      document.getElementById('login-email').value = 'ubeydullah@gamestore.local';
-      document.getElementById('login-password').value = 'User123!';
+      const demoUser = sqlUsers.find((u) => u.username === 'ubeydullah');
+      if (demoUser) {
+        saveSession({ id: demoUser.id, username: demoUser.username, email: demoUser.email, role: demoUser.role });
+        showToast('Demo kullanıcı önizleme oturumu açıldı (ubeydullah).');
+        switchTab('store');
+      }
     });
     document.getElementById('btn-fill-demo-admin').addEventListener('click', () => {
-      document.getElementById('admin-email').value = 'admin@gamestore.local';
-      document.getElementById('admin-password').value = 'Admin123!';
+      const demoAdmin = sqlUsers.find((u) => u.role === 'ADMIN');
+      if (demoAdmin) {
+        saveSession({ id: demoAdmin.id, username: demoAdmin.username, email: demoAdmin.email, role: demoAdmin.role });
+        showToast('Demo yönetici önizleme oturumu açıldı (ADMIN).');
+        switchTab('admin');
+      }
     });
 
     document.getElementById('form-user-login').addEventListener('submit', (e) => {
       e.preventDefault();
       const ident = document.getElementById('login-email').value.trim().toLowerCase();
       const pwd = document.getElementById('login-password').value;
-      const found = sqlUsers.find((u) => (u.email.toLowerCase() === ident || u.username.toLowerCase() === ident) && u.password === pwd);
-      if (!found) return showAuthError('Hatalı e-posta/kullanıcı adı veya parola. Demo bilgiler için aşağıdaki bağlantıya tıklayabilirsiniz.');
+      if (!pwd || pwd.length < 6) return showAuthError('Parola en az 6 karakter olmalıdır.');
+      const found = sqlUsers.find((u) => (u.email.toLowerCase() === ident || u.username.toLowerCase() === ident) && (!u.password || u.password === pwd));
+      if (!found) return showAuthError('Kullanıcı bulunamadı. Hızlı önizleme için aşağıdaki demo oturum bağlantısını veya Kayıt Ol sekmesini kullanabilirsiniz.');
       saveSession({ id: found.id, username: found.username, email: found.email, role: found.role });
       showToast(`Hoş geldiniz, ${found.username}!`);
       switchTab('store');
